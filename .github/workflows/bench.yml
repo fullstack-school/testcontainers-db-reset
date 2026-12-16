@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [src/**, bench/**, scripts/**, package-lock.json]
+    paths: [src/**, bench/**, scripts/**, package-lock.json, .github/workflows/bench.yml]
 jobs:
   bench:
+    # Three runners, so the numbers show how much one runner differs from the next.
+    strategy:
+      matrix:
+        round: [1, 2, 3]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -21,5 +25,5 @@ jobs:
       - run: npm run bench
       - uses: actions/upload-artifact@v4
         with:
-          name: reset-times
+          name: reset-times-${{ matrix.round }}
           path: results/reset-times.json
