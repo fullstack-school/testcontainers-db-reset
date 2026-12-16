@@ -2,6 +2,13 @@
   "name": "testcontainers-db-reset",
   "title": "How to reset the database between tests with Testcontainers",
   "article": "https://fullstack.school/testcontainers-reset-database-between-tests/",
-  "measured": { "on": "", "items": [] },
+  "measured": {
+    "on": "16 Dec 2026 · GitHub ubuntu-24.04 runner (AMD EPYC 9V45, 4 vCPU), the middle of three · Node 24.22.3 · Docker 28.0.4 · postgres:19-alpine · @testcontainers/postgresql 12.2.3 · 200 resets each",
+    "items": [
+      { "value": "22.6 ms", "label": "TRUNCATE every table and re-seed, per test: nothing leaked in a serial suite" },
+      { "value": "0.4 ms", "label": "per-test rollback, which leaked the order Claude Code's route committed" },
+      { "value": "102 ms", "label": "restoreSnapshot(), three times a CREATE DATABASE from a template (34.3 ms)" }
+    ]
+  },
   "tryInXano": false
 }
