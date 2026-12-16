@@ -17,9 +17,9 @@
     "bench": "node bench/reset-times.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@testcontainers/postgresql": "12.2.3",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
     "testcontainers": "12.2.3",
     "typescript": "7.0.2"
