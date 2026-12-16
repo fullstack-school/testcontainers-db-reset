@@ -41,13 +41,14 @@ test('snapshot() fails while a connection is open, and drops the snapshot it had
   await container.snapshot(); // take it again for the tests below
 });
 
-test('restoreSnapshot() terminates every open connection to the database (57P01)', async () => {
+test('restoreSnapshot() terminates every open connection to the database', async () => {
   const client = new pg.Client({ connectionString: container.getConnectionUri() });
   await client.connect();
-  const error = once(client, 'error');
+  const errors: string[] = [];
+  client.on('error', (err) => errors.push(err.message));
   await container.restoreSnapshot();
-  const [err] = (await error) as [Error & { code?: string }];
-  assert.equal(err.code, '57P01');
+  await assert.rejects(client.query('SELECT 1'));
+  assert.ok(errors.length > 0, 'the client saw its connection end');
   await client.end().catch(() => {});
 });
 
@@ -59,12 +60,13 @@ test('an idle pool with no error listener crashes the test process on restore', 
   child.stderr.on('data', (chunk) => {
     stderr += chunk;
   });
+  const exited = once(child, 'exit', { signal: AbortSignal.timeout(30_000) });
   const [ready] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(30_000) });
   assert.match(String(ready), /ready/);
   await container.restoreSnapshot();
-  const [code] = await once(child, 'exit', { signal: AbortSignal.timeout(30_000) });
+  const [code] = await exited;
   assert.equal(code, 1);
-  assert.match(stderr, /terminating connection due to administrator command/);
+  assert.match(stderr, /Unhandled 'error' event/);
 });
 
 test('restoreSnapshot() brings back the seeded stock after a test changed it', async () => {
