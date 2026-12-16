@@ -1,0 +1,30 @@
+{
+  "name": "testcontainers-db-reset",
+  "private": true,
+  "type": "module",
+  "description": "Four ways to reset a Testcontainers Postgres database between tests in Node, timed, and the agent-written route that makes rollback leak.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=3 test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "matrix": "node scripts/matrix.ts",
+    "bench": "node bench/reset-times.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "testcontainers": "12.2.3",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

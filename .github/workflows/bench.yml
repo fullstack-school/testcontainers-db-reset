@@ -1,0 +1,25 @@
+# Times every reset on GitHub's ubuntu-24.04 runner and prints the isolation matrix.
+name: bench
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/**, bench/**, scripts/**, package-lock.json]
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: docker version --format 'Docker {{.Server.Version}}'
+      - run: npm run matrix
+      - run: npm run bench
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reset-times
+          path: results/reset-times.json
