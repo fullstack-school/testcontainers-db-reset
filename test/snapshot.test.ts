@@ -28,6 +28,8 @@ test('snapshot() fails while a connection to the database is open', async () => 
   } finally {
     await client.end();
   }
+  // The failed call dropped the old snapshot before its CREATE DATABASE failed: take it again.
+  await container.snapshot();
 });
 
 test('restoreSnapshot() terminates every open connection to the database (57P01)', async () => {
@@ -48,10 +50,10 @@ test('an idle pool with no error listener crashes the test process on restore', 
   child.stderr.on('data', (chunk) => {
     stderr += chunk;
   });
-  const [ready] = await once(child.stdout, 'data');
+  const [ready] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(30_000) });
   assert.match(String(ready), /ready/);
   await container.restoreSnapshot();
-  const [code] = await once(child, 'exit');
+  const [code] = await once(child, 'exit', { signal: AbortSignal.timeout(30_000) });
   assert.equal(code, 1);
   assert.match(stderr, /terminating connection due to administrator command/);
 });
