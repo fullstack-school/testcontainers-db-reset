@@ -20,7 +20,7 @@ before(async () => {
 
 after(() => container.stop());
 
-test('snapshot() fails while a connection to the database is open', async () => {
+test('snapshot() fails while a connection is open, and drops the snapshot it had', async () => {
   const client = new pg.Client({ connectionString: container.getConnectionUri() });
   await client.connect();
   try {
@@ -28,8 +28,17 @@ test('snapshot() fails while a connection to the database is open', async () => 
   } finally {
     await client.end();
   }
-  // The failed call dropped the old snapshot before its CREATE DATABASE failed: take it again.
-  await container.snapshot();
+  // It ran DROP DATABASE IF EXISTS on the old snapshot before its CREATE DATABASE failed.
+  const url = new URL(container.getConnectionUri());
+  url.pathname = '/postgres';
+  const admin = new pg.Client({ connectionString: url.toString() });
+  await admin.connect();
+  const { rows } = await admin.query(
+    "SELECT count(*)::int AS n FROM pg_database WHERE datname = 'migrated_template'",
+  );
+  await admin.end();
+  assert.equal(rows[0].n, 0);
+  await container.snapshot(); // take it again for the tests below
 });
 
 test('restoreSnapshot() terminates every open connection to the database (57P01)', async () => {
